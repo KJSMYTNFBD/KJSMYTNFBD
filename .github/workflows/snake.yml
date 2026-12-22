@@ -14,8 +14,23 @@ jobs:
         with:
           github_user_name: KJSMYTNFBD
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+            dist/github-contribution-grid-snake.svg?color_snake=#FF2BD6&color_dots=#ebedf0,#a5f3fc,#22d3ee,#0891b2,#155e75
+            dist/github-contribution-grid-snake-dark.svg?color_snake=#FF2BD6&color_dots=#161b22,#003b44,#00707a,#00b8c4,#00F0FF
+
+      - name: Remove progress bar under the grid
+        run: |
+          python3 - <<'EOF'
+          import glob, re
+          for f in glob.glob("dist/*.svg"):
+              s = open(f, encoding="utf-8").read()
+              s = re.sub(r'<rect class="u[^>]*/>', "", s)
+              m = re.search(r'viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"', s)
+              if m:
+                  x, y, w, h = (float(v) for v in m.groups())
+                  s = s.replace(m.group(0), f'viewBox="{x:g} {y:g} {w:g} {h - 16:g}"', 1)
+                  s = re.sub(r'height="%g"' % h, 'height="%g"' % (h - 16), s, count=1)
+              open(f, "w", encoding="utf-8").write(s)
+          EOF
 
       - name: Push to output branch
         uses: crazy-max/ghaction-github-pages@v4
