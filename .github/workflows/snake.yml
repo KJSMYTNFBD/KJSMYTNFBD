@@ -19,7 +19,7 @@ jobs:
 
       - name: Remove progress bar under the grid
         run: |
-          python3 - <<'EOF'
+          sudo python3 - <<'EOF'
           import glob, re
           for f in glob.glob("dist/*.svg"):
               s = open(f, encoding="utf-8").read()
